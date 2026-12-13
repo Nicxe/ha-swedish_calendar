@@ -6,7 +6,6 @@ import logging
 from typing import Any
 
 import aiohttp
-import async_timeout
 
 from homeassistant.core import HomeAssistant
 
@@ -45,7 +44,7 @@ class ThemeDataProvider:
             iso_date_str = day.strftime('%Y-%m-%d')
 
             if date_str in special_themes:
-                theme_list = list(map(lambda x: x['event'], special_themes[date_str]))
+                theme_list = [entry["event"] for entry in special_themes[date_str]]
                 themes.append(ThemeData(iso_date_str, theme_list))
         return themes
 
@@ -75,14 +74,15 @@ class ThemeDataUpdater:
         _LOGGER.debug("Downloading latest themes")
         response_data: str | None = None
         try:
-            with async_timeout.timeout(10):
-                resp = await self._session.get(self._url)
-
-            if resp.status != 200:
-                raise aiohttp.ClientError(f'Failed to fetch data for: {self._url}, response code: {resp.status}')
-            else:
+            async with self._session.get(
+                self._url, timeout=aiohttp.ClientTimeout(total=10)
+            ) as resp:
+                if resp.status != 200:
+                    raise aiohttp.ClientError(
+                        f"Failed to fetch data for: {self._url}, response code: {resp.status}"
+                    )
                 response_data = await resp.text()
-                json.loads(response_data)  # Test that data can be loaded as json
+            json.loads(response_data)  # Test that data can be loaded as json
         except (asyncio.TimeoutError, aiohttp.ClientError) as err:
             _LOGGER.warning('Error when calling: %s, %s', self._url, err)
         except json.JSONDecodeError as err:

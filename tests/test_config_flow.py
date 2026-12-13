@@ -1,6 +1,9 @@
 """Config flow that sets up the integration through the HomeAssistant UI."""
+
 import os
 from typing import Any
+
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.swedish_calendar import (
     CONF_AUTO_UPDATE,
@@ -37,7 +40,7 @@ async def test_flow_included_sensors(hass):
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
 
-    sensor_keys = [key for key in SENSOR_TYPES]
+    sensor_keys = list(SENSOR_TYPES)
     excludes = [sensor_keys[0], sensor_keys[1]]
     includes = [
         SENSOR_TYPES[key].friendly_name for key in sensor_keys if key not in excludes
@@ -114,7 +117,7 @@ async def test_flow_special_themes(hass):
 async def test_flow_calendar(hass):
     """Test flow: calendar."""
     # Set up excluded/included sensors
-    included_sensors = [list(SENSOR_TYPES.keys())[0]]
+    included_sensors = [next(iter(SENSOR_TYPES))]
     friendly_names_included = [
         SENSOR_TYPES[key].friendly_name for key in included_sensors
     ]
@@ -177,7 +180,7 @@ async def test_full_flow(hass):
     assert result["step_id"] == "user"
 
     # Include all sensors
-    included_sensors = [key for key in SENSOR_TYPES]
+    included_sensors = list(SENSOR_TYPES)
     included_sensors_friendly_names = [
         SENSOR_TYPES[key].friendly_name for key in included_sensors
     ]
@@ -344,10 +347,8 @@ async def test_get_cache_schema_defaults():
     assert default_schema[CONF_RETENTION] == 7
 
 
-def _entry(data: dict[str:Any]) -> ConfigEntry:
-    return ConfigEntry(
-        domain=DOMAIN, source="unittest", title=DOMAIN, version=1, data=data
-    )
+def _entry(data: dict[str, Any]) -> ConfigEntry:
+    return MockConfigEntry(domain=DOMAIN, source="unittest", title=DOMAIN, data=data)
 
 
 async def test_get_include_sensor_schema_entry_present():

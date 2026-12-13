@@ -1,15 +1,21 @@
 import asyncio
 import calendar
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from functools import partial
 import json
 from pathlib import Path
 from types import SimpleNamespace
 
+import meteorjson
+import orjson
+
 from custom_components.swedish_calendar.local.api_data_local import LocalApiDataProvider
 from custom_components.swedish_calendar.types import ApiData
 from custom_components.swedish_calendar.utils import DateUtils
+
+if orjson is not meteorjson:
+    raise RuntimeError("Calendar generation requires the meteorjson import hook")
 
 
 class MockHomeAssistant:
@@ -111,8 +117,8 @@ async def generate_data(day: date) -> dict:
     return data
 
 async def main():
-    start: date = date.today() - timedelta(days=2 * 365)
-    end: date  = start + timedelta(days=6 * 365)
+    start = datetime.now().astimezone().date() - timedelta(days=2 * 365)
+    end = start + timedelta(days=6 * 365)
     print(f'Generating data between {start} and {end}')
 
     await generate_day(start, end)

@@ -9,7 +9,6 @@ import os
 from typing import Any
 
 import aiohttp
-import async_timeout
 
 from homeassistant.core import HomeAssistant
 
@@ -45,7 +44,7 @@ class ApiDataProvider:
                 all_api_data.extend(current_api_data)
             except aiohttp.ClientError as err:
                 _LOGGER.warning('Error when calling: %s, %s', url, str(err))
-            except asyncio.TimeoutError as err:
+            except asyncio.TimeoutError:
                 _LOGGER.warning('Timeout when calling: %s', url)
                 # Retry url
                 urls_retries[url] = tries
@@ -85,16 +84,17 @@ class ApiDataProvider:
         return data
 
     async def _get_data_online(self, url, timeout):
-        _LOGGER.debug(f'Calling {url} with timeout {timeout} seconds')
-        with async_timeout.timeout(timeout):
-            resp = await self._session.get(url)
-
-        if resp.status != 200:
-            raise aiohttp.ClientError(f'Failed to fetch data for: {url}, response code: {resp.status}')
-        else:
+        _LOGGER.debug("Calling %s with timeout %s seconds", url, timeout)
+        async with self._session.get(
+            url, timeout=aiohttp.ClientTimeout(total=timeout)
+        ) as resp:
+            if resp.status != 200:
+                raise aiohttp.ClientError(
+                    f"Failed to fetch data for: {url}, response code: {resp.status}"
+                )
             response_data = await resp.text()
-            data: dict[str, Any] = json.loads(response_data)
-            return data
+        data: dict[str, Any] = json.loads(response_data)
+        return data
 
     @staticmethod
     def _to_api_data(json_response: dict[str, Any], start: date, end: date) -> list[ApiData]:

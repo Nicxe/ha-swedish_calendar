@@ -1,2 +1,2 @@
-homeassistant
+homeassistant==2026.12.2
 ephem==4.2.1
