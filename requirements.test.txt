@@ -1,16 +1,4 @@
-# linters such as flake8 and pylint should be pinned, as new releases
-# make new things fail. Manually update these pins when pulling in a
-# new version
-
-aioresponses==0.7.2
-algoliasearch==2.6.2
-codecov==2.1.13
-coverage>=6.4.4
-ephem==4.2.1
-mypy==0.991
-pytest>=7.1.0
+-r requirements.generator.txt
+pytest-homeassistant==2026.12.2
 pytest-cov>=3.0.0
 pytest-mock>=3.10
-pytest-homeassistant-custom-component==0.12.20
-six>=1.17.0
-typing-extensions>=4.6.3
